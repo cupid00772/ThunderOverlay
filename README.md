@@ -10,12 +10,8 @@ This project models a web source displaying [War Thunder](https://warthunder.com
 This could include an image of the vehicle helping people who are not familiar with all the vehicle names.
 
 You can see demonstration here (low quality to be hosted on GitHub):
-
-
-
-<img width="800" height="145" alt="WT_killfeed_showcase" src="https://github.com/user-attachments/assets/ed39020b-35aa-43df-9a3b-346f16cd0bfa" />
-
 (Modified kill feed)
+<img width="800" height="145" alt="WT_killfeed_showcase" src="https://github.com/user-attachments/assets/ed39020b-35aa-43df-9a3b-346f16cd0bfa" />
 
 ### Features
 
