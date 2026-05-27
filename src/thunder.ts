@@ -3,17 +3,18 @@ import {
     type AssetMap,
     type Damage,
     fetchHUD
-} from "@App/network";
-import { getSquadAvatar, setSquadList } from "@App/setting/team";
+} from "./network";
+import { getSquadAvatar, setSquadList } from "./setting/team";
 import {
     addNotification,
     type Notification,
-} from "@App/ui";
-import type { Settings } from "@App/setting/settings";
-import { LanguageService, logFailedMappings } from "@App/lang/locale";
-import { AVATAR_FILE_PATH, LOCAL_EXT } from "@App/lang/assets";
+} from "./ui";
+import type { Settings } from "./setting/settings";
+import { LanguageService, logFailedMappings } from "./lang/locale";
+import { AVATAR_FILE_PATH, LOCAL_EXT } from "./lang/assets";
 
 let langService: LanguageService;
+let nukeCounter = 0;
 
 // time in ms
 const UPDATE_TIME = 1_000;
@@ -90,6 +91,11 @@ export async function startUpdatingLoop(setting: Settings, assetMap: AssetMap) {
  */
 function handleEvents(events: Damage[]) {
     for (const event of events) {
+        if (langService.isNukeDeployed(event.msg)) {
+            nukeCounter += 1;
+            continue;
+        }
+
         const destroyEvent = langService.parseEventFromRaw(event.msg);
         if (!destroyEvent) {
             // not a destroy message likely an award?
@@ -97,7 +103,7 @@ function handleEvents(events: Damage[]) {
         }
 
         const killerAvatar = getSquadAvatar(destroyEvent.killer);
-        
+
         const destroyerTank = destroyEvent.destroyerVehicle.assetPath ?? "";
         const destroyedTank = destroyEvent.destroyedVehicle.assetPath ?? "";
 
@@ -111,9 +117,13 @@ function handleEvents(events: Damage[]) {
         const notification: Notification = {
             killer: destroyEvent.killer,
             killerAvatar: `${AVATAR_FILE_PATH}/${killerAvatar}.${LOCAL_EXT}`,
+            killerTankName: destroyEvent.destroyerVehicle.localizedName,
             killerTankIcon: destroyerTank,
+            killerTankFallbackIcon: destroyEvent.destroyerVehicle.assetFallbackPath ?? "",
 
+            destroyedTankName: destroyEvent.destroyedVehicle.localizedName,
             destroyedTank: destroyedTank,
+            destroyedTankFallbackIcon: destroyEvent.destroyedVehicle.assetFallbackPath ?? "",
             killed: destroyEvent.killed,
         };
 

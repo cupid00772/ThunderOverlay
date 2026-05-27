@@ -29,7 +29,7 @@ src/assets/vid/bomb.mkv
 src/assets/img/13px-Rp_icon.png
 src/assets/img/19px-Ge_icon.png
 src/assets/img/19px-Sl_icon.png
-src/assets/img/APFSDS.avif
+# src/assets/img/APFSDS.avif
 
 # Compiled and bundled Typescript
 src/assets/js/*
@@ -37,3 +37,9 @@ src/assets/js/*
 
 # Cache
 .eslintcache
+
+# localizaion files
+/Mod files
+/Packages
+readme_mod.md
+

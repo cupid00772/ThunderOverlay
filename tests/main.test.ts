@@ -1,6 +1,6 @@
-import { LanguageService } from "@App/lang/locale";
-import type { AssetMap, HudEvents } from "@App/network";
-import type { DestroyedEvent } from "@App/lang/types";
+import { LanguageService } from "../src/lang/locale";
+import type { AssetMap, HudEvents } from "../src/network";
+import type { DestroyedEvent } from "../src/lang/types";
 
 import * as fs from "fs";
 
@@ -11,6 +11,13 @@ const resp = fs.readFileSync(
 );
 
 const germanMapping = JSON.parse(resp) as AssetMap;
+
+const respEnglish = fs.readFileSync(
+    "./src/lang/mappings/english.json",
+    "utf8",
+);
+
+const englishMapping = JSON.parse(respEnglish) as AssetMap;
 
 describe("Test file parsing", () => {
     /**
@@ -114,14 +121,22 @@ describe("Message parsing", () => {
         ).toBeNull();
     });
 
+    test("Detect nuke deployment", () => {
+        expect(
+            langService.isNukeDeployed("Tag des jüngsten Gerichts!"),
+        ).toBeTruthy();
+    });
+
     const expected: DestroyedEvent = {
         killer: "-GFF7- Somebody",
         destroyerVehicle: {
             assetPath: "./assets/img/vehicles/ground/ussr_it_1.avif",
+            assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/ussr_it_1.png",
             localizedName: "IT-1"
         },
         destroyedVehicle: {
             assetPath: "./assets/img/vehicles/ground/il_magach_6m.avif",
+            assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/il_magach_6m.png",
             localizedName: "Magach 6M"
         },
         killed: "-GFF7- CassualTux",
@@ -148,10 +163,12 @@ describe("Message parsing", () => {
             killer: "-GFF7- SGTCross96",
             destroyerVehicle: {
                 assetPath: "./assets/img/vehicles/air/bo_105pah1.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/bo_105pah1.png",
                 localizedName: "BO 105 PAH-1"
             },
             destroyedVehicle: {
                 assetPath: "./assets/img/vehicles/ground/us_xm1_gm.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/us_xm1_gm.png",
                 localizedName: "XM1 (GM)"
             },
             killed: "sevenarchangel",
@@ -169,10 +186,12 @@ describe("Message parsing", () => {
             killer: "SCHIZAPHRENIK",
             destroyerVehicle: {
                 assetPath: "./assets/img/vehicles/ground/germ_th_800_bismark.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/germ_th_800_bismark.png",
                 localizedName: "Class 3 (P)"
             },
             destroyedVehicle: {
                 assetPath: "./assets/img/vehicles/ground/sw_strv_103c.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/sw_strv_103c.png",
                 localizedName: "Strv 103С"
             },
             killed: "[GARD6] ⋇Brotmann89",
@@ -190,10 +209,12 @@ describe("Message parsing", () => {
             killer: "SCHIZAPHRENIK",
             destroyerVehicle: {
                 assetPath: "./assets/img/vehicles/ground/germ_th_800_bismark.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/germ_th_800_bismark.png",
                 localizedName: "Class 3 (P)"
             },
             destroyedVehicle: {
                 assetPath: "./assets/img/vehicles/ground/sw_strv_103c.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/sw_strv_103c.png",
                 localizedName: "Strv 103С"
             },
             killed: "⋇Brotmann89",
@@ -204,5 +225,28 @@ describe("Message parsing", () => {
                 "SCHIZAPHRENIK (Class 3 (P)) zerstört ⋇Brotmann89 (Strv 103С)",
             ),
         ).toStrictEqual(expect_no_clan);
+    });
+
+    test("English 1221 battle log message parsing", () => {
+        const englishService = new LanguageService(englishMapping);
+
+        expect(
+            englishService.parseEventFromRaw(
+                "=ILLIT= cupid00772 (1221) destroyed Wenzel (Chi Ha)",
+            ),
+        ).toStrictEqual({
+            killer: "=ILLIT= cupid00772",
+            destroyerVehicle: {
+                assetPath: "./assets/img/vehicles/ground/cn_object_122tm.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/cn_object_122tm.png",
+                localizedName: "1221"
+            },
+            destroyedVehicle: {
+                assetPath: "./assets/img/vehicles/ground/cn_type_97_chi_ha.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/cn_type_97_chi_ha.png",
+                localizedName: "Chi Ha"
+            },
+            killed: "Wenzel",
+        });
     });
 });

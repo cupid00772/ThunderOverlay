@@ -1,7 +1,7 @@
-import type { AssetMap } from "@App/network";
+import type { AssetMap } from "../network";
 import type { DestroyedEvent, Vehicle } from "./types";
-import { findVehicleFile } from "./assets";
-import { getSquadAvatar, isSquadRelevant } from "@App/setting/team";
+import { findVehicleImagePaths } from "./assets";
+import { getSquadAvatar, isSquadRelevant } from "../setting/team";
 
 /**
  * Regex matching destroyed vehicles from battle log with the following groups
@@ -13,7 +13,7 @@ import { getSquadAvatar, isSquadRelevant } from "@App/setting/team";
  * 5 vehicle
  */
 const DESTROY_REGEX = "(.[^(]+) \\((.+?(?:\\([^)]*\\))?)\\) (?:<groundDestroyed>|<planeDestroyed>) ([^(]+?)(?: \\(([^)]+(?:\\([^)]*\\))?)\\))?$";
-    
+
 // NET_PLAYER_GM_HAS_DESTROYED
 const SUICIDE_MSG = "has been wrecked";
 const AI_DRONE_MSG = "[ai] Recon Micro";
@@ -52,6 +52,11 @@ export class LanguageService {
 
         // groups 0 is the complete string
         const [, killer, destroyerVehicleName, killed, destroyedVehicleName] = groups;
+        if (!killer || !destroyerVehicleName || !killed || !destroyedVehicleName) {
+            this.checkRegexDetection(msg);
+            return null;
+        }
+
         const destroyerVehicle = this.findVehicle(destroyerVehicleName);
         const destroyedVehicle = this.findVehicle(destroyedVehicleName);
         return {
@@ -63,11 +68,16 @@ export class LanguageService {
     }
 
     private findVehicle(localizedName: string): Vehicle {
-        const assetPath = findVehicleFile(this.assetMap, localizedName);
+        const { localPath, remotePath } = findVehicleImagePaths(this.assetMap, localizedName);
         return {
-            assetPath,
-            localizedName
+            assetPath: localPath,
+            assetFallbackPath: remotePath,
+            localizedName,
         };
+    }
+
+    isNukeDeployed(rawMsg: string): boolean {
+        return rawMsg.includes(this.assetMap.nukeDeployed);
     }
 
     private loadTriggerWords(): RegExp {

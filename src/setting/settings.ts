@@ -1,5 +1,5 @@
-import { loadLocalFile } from "@App/network";
-import defaultSettings from "@App/settings.json";
+import { loadLocalFile } from "../network";
+import defaultSettings from "../settings.json";
 
 export interface SquadAvatar {
     readonly username: string;

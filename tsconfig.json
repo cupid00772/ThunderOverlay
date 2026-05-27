@@ -30,13 +30,6 @@
             "ESNext.BigInt"
         ],
 
-        // allow path aliases
-        "baseUrl": ".",
-        "paths": {
-            "@App/*": ["src/*"],
-            "@Mapping/*": ["src/lang/mappings/*"]
-        },
-
         // import json directly into output
         "resolveJsonModule": true,
 

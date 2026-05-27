@@ -1,10 +1,10 @@
-import { addErrorHandlerImg, addNotification, type Notification } from "@App/ui";
-import { DefaultSetting, LocalSetting, type Settings } from "@App/setting/settings";
+import { addErrorHandlerImg, addNotification, type Notification } from "./ui";
+import { DefaultSetting, LocalSetting, type Settings } from "./setting/settings";
 
-import { loadLocalFile, type AssetMap } from "@App/network";
+import { loadLocalFile, type AssetMap } from "./network";
 
-import defaultMapping from "@Mapping/english.json";
-import { startUpdatingLoop } from "@App/thunder";
+import defaultMapping from "./lang/mappings/english.json";
+import { startUpdatingLoop } from "./thunder";
 
 /* Run update only on the site not for tests */
 if (typeof document !== "undefined") {
@@ -71,7 +71,9 @@ function showSampleNotification() {
         killer: "^GFF7^ TuxCode",
         killerAvatar: "./assets/img/avatars/cardicon_fem_06.avif",
 
+        killerTankName: "Merkava Mk.3B",
         killerTankIcon: "./assets/img/vehicles/ground/il_merkava_mk_3b.avif",
+        destroyedTankName: "T-90A",
         destroyedTank: "./assets/img/vehicles/ground/ussr_t_90a.avif",
 
         killed: "^GFF7^ 1234567890123456",

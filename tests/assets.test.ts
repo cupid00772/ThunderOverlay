@@ -3,12 +3,12 @@ import {
     findVehicleFile,
     VEHICLE_FILE_PATH,
     VehicleType,
-} from "@App/lang/assets";
+} from "../src/lang/assets";
 
-import specialMapping from "@Mapping/specials.json";
+import specialMapping from "../src/lang/mappings/specials.json";
 
 import * as fs from "fs";
-import type { AssetMap } from "./network";
+import type { AssetMap } from "../src/network";
 
 const VEHICLE_SRC_PATH = `./src/${VEHICLE_FILE_PATH}`;
 
@@ -19,6 +19,13 @@ const resp = fs.readFileSync(
 );
 
 const germanMapping = JSON.parse(resp) as AssetMap;
+
+const respEnglish = fs.readFileSync(
+    "./src/lang/mappings/english.json",
+    "utf8",
+);
+
+const englishMapping = JSON.parse(respEnglish) as AssetMap;
 
 describe("find vehicle", () => {
     test("Not existing vehicle", () => {
@@ -111,6 +118,114 @@ describe("find vehicle", () => {
     test("Different name mapping from wiki", () => {
         expect(findVehicleFile(germanMapping, "Abrams")).toBe(
             "./assets/img/vehicles/ground/us_m1_abrams.avif",
+        );
+    });
+
+    test("Pz.Kpfw. II F alias", () => {
+        expect(findVehicleFile(germanMapping, "Pz.Kpfw. II F")).toBe(
+            "./assets/img/vehicles/ground/germ_pzkpfw_ii_ausf_f.avif",
+        );
+    });
+
+    test("Name with space instead of hyphen", () => {
+        expect(findVehicleFile(germanMapping, "Chi Ha")).toBe(
+            "./assets/img/vehicles/ground/jp_type_97_chi_ha.avif",
+        );
+    });
+
+    test("Mod renamed vehicle alias", () => {
+        expect(findVehicleFile(germanMapping, "歼7II")).toBe(
+            findVehicleFile(germanMapping, "J-7II"),
+        );
+    });
+
+    test("Mod renamed aircraft alias", () => {
+        expect(findVehicleFile(germanMapping, "歼轰7A")).toBe(
+            findVehicleFile(germanMapping, "JH-7A"),
+        );
+    });
+
+    test("Mod renamed ground alias", () => {
+        expect(findVehicleFile(germanMapping, "ZTZ1959式中型坦克")).toBe(
+            findVehicleFile(germanMapping, "Type 59"),
+        );
+    });
+
+    test("Short 1221 battle log alias", () => {
+        expect(findVehicleFile(englishMapping, "1221")).toBe(
+            "./assets/img/vehicles/ground/cn_object_122tm.avif",
+        );
+    });
+
+    test("Ha Go with macron from battle log", () => {
+        expect(findVehicleFile(englishMapping, "Ha Gō")).toBe(
+            "./assets/img/vehicles/ground/jp_type_95_ha_go.avif",
+        );
+    });
+
+    test("Mod renamed alias with manufacturer prefix", () => {
+        expect(findVehicleFile(germanMapping, "中央构型 bureau | 歼7II型飞机")).toBe(
+            findVehicleFile(germanMapping, "歼7II型飞机"),
+        );
+    });
+
+    test("Decorated italian/hungarian vehicle alias", () => {
+        expect(findVehicleFile(englishMapping, "◔ Leopard 2A7")).toBe(
+            "./assets/img/vehicles/ground/it_leopard_2a7_hungary.avif",
+        );
+    });
+
+    test("WTHLM decorated hungarian vehicle alias", () => {
+        expect(findVehicleFile(englishMapping, "◔ KNDS | Leopard 2A7HU harckocsi")).toBe(
+            "./assets/img/vehicles/ground/it_leopard_2a7_hungary.avif",
+        );
+    });
+
+    test("WTHLM vehicle name with trailing descriptor", () => {
+        expect(findVehicleFile(englishMapping, "◔ KNDS | Leopard 2A7HU main battle tank")).toBe(
+            "./assets/img/vehicles/ground/it_leopard_2a7_hungary.avif",
+        );
+    });
+
+    test("WTHLM aircraft name with trailing descriptor", () => {
+        expect(findVehicleFile(englishMapping, "中央构型 bureau | J-7II fighter aircraft")).toBe(
+            "./assets/img/vehicles/air/j_7_mk2.avif",
+        );
+    });
+
+    test("Decorated vehicle wrapped in parenthesis", () => {
+        expect(findVehicleFile(englishMapping, "(☀ Tè 26)")).toBe(
+            "./assets/img/vehicles/ground/ussr_t_26_1940.avif",
+        );
+    });
+
+    test("Decorated Oplot alias", () => {
+        expect(findVehicleFile(englishMapping, "(☪ BM Oplot-M)")).toBe(
+            "./assets/img/vehicles/ground/jp_oplot_t.avif",
+        );
+    });
+
+    test("Tetrarch alias with punctuation", () => {
+        expect(findVehicleFile(englishMapping, "Tetrarch, Mk. I")).toBe(
+            "./assets/img/vehicles/ground/uk_a17_mk_1_tetrarch.avif",
+        );
+    });
+
+    test("Pz II C alias with uppercase prefix", () => {
+        expect(findVehicleFile(germanMapping, "PZ.Kpfw. II C")).toBe(
+            "./assets/img/vehicles/ground/germ_pzkpfw_ii_ausf_c_dak.avif",
+        );
+    });
+
+    test("WTHLM Pz.Kpfw. II C short name", () => {
+        expect(findVehicleFile(englishMapping, "Pz.Kpfw. II C")).toBe(
+            "./assets/img/vehicles/ground/germ_pzkpfw_ii_ausf_c.avif",
+        );
+    });
+
+    test("WTHLM Pz.Kpfw. 38 short name", () => {
+        expect(findVehicleFile(englishMapping, "Pz.Kpfw. 38")).toBe(
+            "./assets/img/vehicles/ground/germ_pzkpfw_38t_ausf_a.avif",
         );
     });
 });

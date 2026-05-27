@@ -1,4 +1,4 @@
-import { addNotification } from "@App/ui";
+import { addNotification } from "../src/ui";
 
 function createClassList() {
     const classes = new Set<string>();
@@ -47,7 +47,9 @@ describe("kill feed notification flow", () => {
         const killerName = createElement();
         const killedName = createElement();
         const killerAvatar = createElement();
+        const killerTankName = createElement();
         const killerTank = createElement();
+        const destroyedTankName = createElement();
         const destroyedTank = createElement();
         const ammunition = createElement();
         const smoke = createElement();
@@ -57,7 +59,9 @@ describe("kill feed notification flow", () => {
             ["killer-name", killerName],
             ["killed-name", killedName],
             ["killer-avatar", killerAvatar],
+            ["killer-tank-name", killerTankName],
             ["killer-tank", killerTank],
+            ["destroyed-tank-name", destroyedTankName],
             ["destroyed-tank", destroyedTank],
             ["ammunition", ammunition],
             ["smoke", smoke],
@@ -95,16 +99,20 @@ describe("kill feed notification flow", () => {
             killer: "alpha",
             killerAvatar: "avatar-a",
             killerTankIcon: "tank-a",
+            killerTankName: "Tank A",
             killed: "bravo",
             destroyedTank: "destroyed-a",
+            destroyedTankName: "Tank B",
         };
 
         const second = {
             killer: "charlie",
             killerAvatar: "avatar-b",
             killerTankIcon: "tank-b",
+            killerTankName: "Tank C",
             killed: "delta",
             destroyedTank: "destroyed-b",
+            destroyedTankName: "Tank D",
         };
 
         addNotification(first);

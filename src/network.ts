@@ -65,6 +65,7 @@ export interface AssetMap {
 
     readonly groundDestroyed: string;
     readonly flightDestroyed: string;
+    readonly nukeDeployed: string;
 }
 
 /**

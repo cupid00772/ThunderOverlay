@@ -8,11 +8,19 @@ export interface Notification {
     readonly killerAvatar: string;
     /** killer vehicle location */
     readonly killerTankIcon: string;
+    /** killer vehicle fallback location */
+    readonly killerTankFallbackIcon: string;
+    /** killer vehicle name */
+    readonly killerTankName: string;
 
     /** killed player name with clan */
     readonly killed: string;
     /** destroyed vehicle location */
     readonly destroyedTank: string;
+    /** destroyed vehicle fallback location */
+    readonly destroyedTankFallbackIcon: string;
+    /** destroyed vehicle name */
+    readonly destroyedTankName: string;
 }
 
 let notificationQueueRunning = false;
@@ -29,24 +37,16 @@ export function startNotificationLoop() {
 
     notificationQueueRunning = true;
     console.debug("Starting notification loop");
-    notificationLoop();
+    // Fire and forget, loop will handle itself asynchronously
+    void notificationLoop();
 }
 
 const NOTIFICATION_SHOW_INTERVAL = 2 * 1_000;
 /** Queue of not delivered notifications */
 const notificationQueue: Notification[] = [];
 
-const notificationTimers: ReturnType<typeof setTimeout>[] = [];
-const NOTIFICATION_TOTAL_INTERVAL = 6 * 1_000;
-
-function clearNotificationTimers() {
-    while (notificationTimers.length !== 0) {
-        const timer = notificationTimers.pop();
-        if (timer !== undefined) {
-            clearTimeout(timer);
-        }
-    }
-}
+// Helper function for delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function addNotification(notification: Notification) {
     notificationQueue.push(notification);
@@ -57,10 +57,23 @@ export function addNotification(notification: Notification) {
     }
 }
 
+// HTML ids
+const NOTIFICATION_CONTAINER_ELEMENT = "notification";
+const KILLER_TEXT_ELEMENT = "killer-name";
+const KILLED_TEXT_ELEMENT = "killed-name";
+
+const KILLER_AVATAR_ELEMENT = "killer-avatar";
+const KILLER_TANK_NAME_ELEMENT = "killer-tank-name";
+const KILLER_VEHICLE_ELEMENT = "killer-tank";
+
+const DESTROYED_TANK_NAME_ELEMENT = "destroyed-tank-name";
+const DESTROYED_VEHICLE_ELEMENT = "destroyed-tank";
+
+
 /**
  * Runtime loop for showing the next notification
  */
-function notificationLoop() {
+async function notificationLoop() {
     console.debug("Notification loop iteration");
 
     const lastNot = notificationQueue.shift();
@@ -71,19 +84,11 @@ function notificationLoop() {
     }
 
     console.debug("Showing notification: ", lastNot);
-    showNotification(lastNot);
-    setTimeout(notificationLoop, NOTIFICATION_TOTAL_INTERVAL);
+    await showNotification(lastNot);
+    
+    // Continue to the next notification in the queue
+    void notificationLoop();
 }
-
-// HTML ids
-const NOTIFICATION_CONTAINER_ELEMENT = "notification";
-const KILLER_TEXT_ELEMENT = "killer-name";
-const KILLED_TEXT_ELEMENT = "killed-name";
-
-const KILLER_AVATAR_ELEMENT = "killer-avatar";
-const KILLER_VEHICLE_ELEMENT = "killer-tank";
-
-const DESTROYED_VEHICLE_ELEMENT = "destroyed-tank";
 
 // HTML tags
 const VIDEO_HTML_TAG = "video";
@@ -100,7 +105,7 @@ const FIRE_START_EARLY = 300;
  * Show notification contents to the user
  * @param notification notification content
  */
-export function showNotification(notification: Notification) {
+export async function showNotification(notification: Notification) {
     /**
      * Get type safe html image element
      * @param id html id
@@ -117,15 +122,19 @@ export function showNotification(notification: Notification) {
     const killedEl = document.getElementById(KILLED_TEXT_ELEMENT);
 
     const killerAvatar = getImageElement(KILLER_AVATAR_ELEMENT);
+    const killerTankName = document.getElementById(KILLER_TANK_NAME_ELEMENT);
     const killerTank = getImageElement(KILLER_VEHICLE_ELEMENT);
 
+    const destroyedTankName = document.getElementById(DESTROYED_TANK_NAME_ELEMENT);
     const destroyedTank = getImageElement(DESTROYED_VEHICLE_ELEMENT);
     if (
         !container ||
         !killerEl ||
         !killedEl ||
         !killerAvatar ||
+        !killerTankName ||
         !killerTank ||
+        !destroyedTankName ||
         !destroyedTank
     ) {
         console.warn("HTML elements not found");
@@ -139,14 +148,22 @@ export function showNotification(notification: Notification) {
     // images
     killerAvatar.src = notification.killerAvatar;
 
-    killerTank.src = notification.killerTankIcon;
-    destroyedTank.src = notification.destroyedTank;
+    killerTankName.textContent = notification.killerTankName;
+    if ("dataset" in killerTank && killerTank.dataset) {
+        killerTank.dataset.fallbackSrc = notification.killerTankFallbackIcon;
+    }
+    killerTank.src = notification.killerTankIcon || notification.killerTankFallbackIcon;
+    destroyedTankName.textContent = notification.destroyedTankName;
+    if ("dataset" in destroyedTank && destroyedTank.dataset) {
+        destroyedTank.dataset.fallbackSrc = notification.destroyedTankFallbackIcon;
+    }
+    destroyedTank.src = notification.destroyedTank || notification.destroyedTankFallbackIcon;
 
-    // delay the pop by one ms to load the image first
-    setTimeout(
-        () => popup(container, IN_SECONDS, SHOW_SECONDS, OUT_SECONDS),
-        1,
-    );
+    // Wait for the browser to render the updated DOM content
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    // start the popup animation sequence and wait for it to finish
+    await popup(container, IN_SECONDS, SHOW_SECONDS, OUT_SECONDS);
 }
 
 // HTML animation classes
@@ -165,36 +182,41 @@ const SMOKE_VIDEO_ELEMENT = "smoke";
  * @param showSec showing seconds without any animation
  * @param endSec disappear animation
  */
-function popup(
+async function popup(
     container: HTMLElement,
     startSec: number,
     showSec: number,
     endSec: number,
 ) {
-    clearNotificationTimers();
-
     // reset the last animation position
     const ammunitionEl = document.getElementById(AMMUNITION_ELEMENT);
     ammunitionEl?.classList.remove(FIRING_ANIMATION_CLASS);
-
-    // activate show animation and make it visible
     container.classList.remove(POP_OUT_ANIMATION_CLASS);
+    container.classList.remove(POP_IN_ANIMATION_CLASS);
+
+    // Force browser to recalculate layout to ensure animations restart cleanly
+    void container.offsetWidth;
+
+    // 1. Activate pop-in animation
     container.classList.add(POP_IN_ANIMATION_CLASS);
     container.style.animationDuration = `${startSec}s`;
 
-    // start fire animation
-    const onShowTimer = setTimeout(
-        () => onShow(ammunitionEl),
-        startSec * 1_000 - FIRE_START_EARLY,
-    );
-    notificationTimers.push(onShowTimer);
+    // Wait for the pop-in animation to progress before triggering fire effect
+    const popInDurationMs = startSec * 1_000;
+    await delay(popInDurationMs - FIRE_START_EARLY);
 
-    // start hide animation after showed it for showSec
-    const hideTimer = setTimeout(
-        () => hide(container, endSec),
-        (startSec + showSec) * 1_000,
-    );
-    notificationTimers.push(hideTimer);
+    // 2. Trigger firing effect (smoke & shell)
+    onShow(ammunitionEl);
+
+    // Wait the remaining pop-in time plus the show time
+    await delay(FIRE_START_EARLY + (showSec * 1_000));
+
+    // 3. Hide animation
+    container.classList.replace(POP_IN_ANIMATION_CLASS, POP_OUT_ANIMATION_CLASS);
+    container.style.animationDuration = `${endSec}s`;
+
+    // Wait for hide animation to complete
+    await delay(endSec * 1_000);
 }
 
 /**
@@ -208,7 +230,7 @@ function onShow(ammunitionEl: HTMLElement | null) {
     // start firing video
     const smokeVideoEl = document
         .getElementsByTagName(VIDEO_HTML_TAG)
-        .namedItem(SMOKE_VIDEO_ELEMENT);
+        .namedItem(SMOKE_VIDEO_ELEMENT) as HTMLVideoElement;
     if (smokeVideoEl) {
         smokeVideoEl.pause();
         smokeVideoEl.currentTime = 0;
@@ -217,20 +239,6 @@ function onShow(ammunitionEl: HTMLElement | null) {
             console.debug("Video paused, because window is not in focus", error);
         });
     }
-}
-
-/**
- * Hide notification container
- * @param container html container
- * @param hideSec hide animation duration
- */
-function hide(container: HTMLElement, hideSec: number) {
-    // add the hide animation and make it invisible after it
-    container.classList.replace(
-        POP_IN_ANIMATION_CLASS,
-        POP_OUT_ANIMATION_CLASS,
-    );
-    container.style.animationDuration = `${hideSec}s`;
 }
 
 /**
@@ -250,6 +258,15 @@ export function addErrorHandlerImg() {
      * @param this html container
      */
     function hideImg(this: HTMLImageElement) {
+        const fallbackSrc = this.dataset?.fallbackSrc;
+        if (fallbackSrc && this.src !== fallbackSrc) {
+            if (this.dataset) {
+                this.dataset.fallbackSrc = "";
+            }
+            this.src = fallbackSrc;
+            return;
+        }
+
         console.error(`Failed to load image for: ${this.src}`);
         this.style.opacity = "0";
     }

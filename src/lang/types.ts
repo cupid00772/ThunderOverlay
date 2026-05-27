@@ -1,5 +1,6 @@
 export interface Vehicle {
     readonly assetPath: string | null;
+    readonly assetFallbackPath: string | null;
     readonly localizedName: string;
 }
 

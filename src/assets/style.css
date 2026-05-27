@@ -8,8 +8,15 @@ body {
     /* Remove top and bottom margin but horizontal center it */
     margin: 0 auto;
 
+    position: relative;
+
     /* Hide overflowing text */
     overflow: hidden;
+
+    font-family: var(--font-ui);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricprecision;
 }
 
 :root {
@@ -26,8 +33,11 @@ body {
     /* Text styling #428bca looks great too */
     --text-base-color: white;
     --text-normal-size: 1.3rem;
-    --text-normal-weight: bolder;
-    --font: "wt-text", "Courier New";
+    --text-normal-weight: 850;
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "wt-text", "Courier New", sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", "Bahnschrift", "wt-text", "Courier New", sans-serif;
+    --font-clock: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", "wt-text", "Courier New", monospace;
+    --font: var(--font-display);
     --text-spacing: 10px;
 
     /* Backgrounds and borders */
@@ -104,7 +114,8 @@ body {
     /* By default hide it */
     opacity: 0;
 
-    transform: translate3d(-12px, 14px, 0) scale(0.98);
+    /* start slightly above and slide down when showing */
+    transform: translate3d(0, -14px, 0) scale(0.98);
     will-change: transform, opacity;
 }
 
@@ -148,15 +159,15 @@ body {
 
 /* Make the component visible and settle it in from below */
 @keyframes notification-enter {
-    from {
-        /* Make component visible and keep it at the end */
+    0% {
+        /* start off above the viewport and slightly blurred */
         opacity: 0;
-        transform: translate3d(-28px, 18px, 0) scale(0.965);
+        transform: translate3d(0, -28px, 0) scale(0.965);
         filter: blur(6px);
     }
 
-    to {
-        /* Without this the component would become invisible again */
+    100% {
+        /* settle into place */
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
         filter: blur(0);
@@ -176,15 +187,16 @@ body {
 
 /* Disappear animation */
 @keyframes notification-exit {
-    from {
+    0% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
         filter: blur(0);
     }
 
-    to {
+    100% {
+        /* slide down and fade out */
         opacity: 0;
-        transform: translate3d(22px, -8px, 0) scale(0.99);
+        transform: translate3d(0, 22px, 0) scale(0.99);
         filter: blur(4px);
     }
 }
@@ -210,9 +222,54 @@ body {
     filter: drop-shadow(0 0 10px rgb(0 0 0 / 40%));
 }
 
+.tank,
+.tank-single {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.28rem;
+}
+
+.vehicle-name {
+    display: block;
+    color: rgb(255 248 229);
+    font-size: 1.08rem;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.04;
+    text-shadow:
+        0 1px 1px rgb(0 0 0 / 92%),
+        0 0 10px rgb(0 0 0 / 54%);
+}
+
+.player-name {
+    font-family: var(--font-display);
+    font-weight: 850;
+    letter-spacing: 0;
+}
+
+#killer-name {
+    color: #fff1cb;
+}
+
+#killed-name {
+    color: #dff0ff;
+}
+
+#killer-tank-name {
+    color: #4ea3ff; /* pleasant blue for killer vehicle names */
+    text-transform: none;
+}
+
+#destroyed-tank-name {
+    color: #ff6b6b; /* soft red for destroyed vehicle names */
+    text-transform: none;
+}
+
 /* Notification text */
 #title {
-    font-size: 1.9rem;
+    font-size: 2.1rem;
     font-weight: var(--text-normal-weight);
     font-family: var(--font);
 
@@ -221,16 +278,18 @@ body {
 
     /* Explicitly enable anti aliasing */
     -webkit-font-smoothing: antialiased;
+    text-rendering: geometricprecision;
     color: var(--text-base-color);
 
     /* format: horizontal vertical blur color */
     /* Text border around chars */
     text-shadow:
-        2px 0 rgb(0 0 0 / 92%),
-        -2px 0 rgb(0 0 0 / 92%),
-        0 2px rgb(0 0 0 / 92%),
-        0 -2px rgb(0 0 0 / 92%),
-        0 0 14px rgb(0 0 0 / 28%);
+        1px 0 rgb(0 0 0 / 96%),
+        -1px 0 rgb(0 0 0 / 96%),
+        0 1px rgb(0 0 0 / 96%),
+        0 -1px rgb(0 0 0 / 96%),
+        0 2px 4px rgb(0 0 0 / 72%),
+        0 0 14px rgb(255 231 173 / 16%);
 
     /* Enlarage component based on need */
     flex-grow: 1;
@@ -248,8 +307,8 @@ body {
     /* Ammunition image */
     & #ammunition {
         /* original size: 3107x414 */
-        height: 50px;
-        width: 360px;
+        height: 35px;
+        width: 250px;
 
         /* hide by default */
         opacity: 0;
@@ -265,9 +324,29 @@ body {
 #action-text {
     margin: 0.1rem 0 0.16rem;
     font-size: 1.08rem;
-    letter-spacing: 0.18em;
+    font-family: var(--font-ui);
+    font-weight: 900;
+    letter-spacing: 0;
     color: rgb(248 208 118);
     text-shadow: 0 0 12px rgb(248 208 118 / 26%);
+}
+
+.clock,
+#clock,
+.clock-time,
+#clock-time,
+.time,
+#time,
+[data-clock] {
+    font-family: var(--font-clock);
+    font-weight: 850;
+    letter-spacing: 0;
+    color: rgb(255 248 229);
+    text-shadow:
+        0 1px 1px rgb(0 0 0 / 95%),
+        0 0 12px rgb(248 208 118 / 20%);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricprecision;
 }
 
 /* Firing smoke video */
@@ -306,7 +385,7 @@ body {
 
 /* shot animation to slide from left to right */
 @keyframes ammo-slide {
-    from {
+    0% {
         /* Do not hide it fully, because it causes a pop effect, but show it like it would appearing to the eye */
         opacity: 0.28;
         /* Start from left side */
@@ -330,7 +409,7 @@ body {
         filter: brightness(1.24) drop-shadow(0 0 10px rgb(255 198 102 / 55%));
     }
 
-    to {
+    100% {
         opacity: 0.95;
         /* move it only slightly above center to not go over the tank */
         margin-right: 0;
@@ -347,13 +426,8 @@ body {
     color: var(--color-accent-dark);
 }
 
-#killer-name {
-    color: rgb(220 232 210);
-}
 
-#killed-name {
-    color: rgb(255 178 132);
-}
+
 
 /* Right side slightly enlarged */
 .tank-single {
