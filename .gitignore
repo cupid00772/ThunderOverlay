@@ -34,6 +34,8 @@ src/assets/img/19px-Sl_icon.png
 # Compiled and bundled Typescript
 src/assets/js/*
 !src/assets/js/.gitkeep
+!src/assets/js/bundle.js
+!src/assets/js/bundle.js.map
 
 # Cache
 .eslintcache
