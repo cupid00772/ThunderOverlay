@@ -150,12 +150,12 @@ export async function showNotification(notification: Notification) {
 
     killerTankName.textContent = notification.killerTankName;
     if ("dataset" in killerTank && killerTank.dataset) {
-        killerTank.dataset.fallbackSrc = notification.killerTankFallbackIcon;
+        killerTank.dataset['fallbackSrc'] = notification.killerTankFallbackIcon;
     }
     killerTank.src = notification.killerTankIcon || notification.killerTankFallbackIcon;
     destroyedTankName.textContent = notification.destroyedTankName;
     if ("dataset" in destroyedTank && destroyedTank.dataset) {
-        destroyedTank.dataset.fallbackSrc = notification.destroyedTankFallbackIcon;
+        destroyedTank.dataset['fallbackSrc'] = notification.destroyedTankFallbackIcon;
     }
     destroyedTank.src = notification.destroyedTank || notification.destroyedTankFallbackIcon;
 
@@ -258,10 +258,10 @@ export function addErrorHandlerImg() {
      * @param this html container
      */
     function hideImg(this: HTMLImageElement) {
-        const fallbackSrc = this.dataset?.fallbackSrc;
+        const fallbackSrc = this.dataset?.['fallbackSrc'];
         if (fallbackSrc && this.src !== fallbackSrc) {
             if (this.dataset) {
-                this.dataset.fallbackSrc = "";
+                this.dataset['fallbackSrc'] = "";
             }
             this.src = fallbackSrc;
             return;
