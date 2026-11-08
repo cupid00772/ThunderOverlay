@@ -41,7 +41,6 @@ export function startNotificationLoop() {
     void notificationLoop();
 }
 
-const NOTIFICATION_SHOW_INTERVAL = 2 * 1_000;
 /** Queue of not delivered notifications */
 const notificationQueue: Notification[] = [];
 
@@ -146,21 +145,24 @@ export async function showNotification(notification: Notification) {
     killedEl.textContent = notification.killed;
 
     // images
+    killerAvatar.style.opacity = "1";
     killerAvatar.src = notification.killerAvatar;
 
     killerTankName.textContent = notification.killerTankName;
     if ("dataset" in killerTank && killerTank.dataset) {
-        killerTank.dataset['fallbackSrc'] = notification.killerTankFallbackIcon;
+        killerTank.dataset["fallbackSrc"] = notification.killerTankFallbackIcon;
     }
+    killerTank.style.opacity = "1";
     killerTank.src = notification.killerTankIcon || notification.killerTankFallbackIcon;
     destroyedTankName.textContent = notification.destroyedTankName;
     if ("dataset" in destroyedTank && destroyedTank.dataset) {
-        destroyedTank.dataset['fallbackSrc'] = notification.destroyedTankFallbackIcon;
+        destroyedTank.dataset["fallbackSrc"] = notification.destroyedTankFallbackIcon;
     }
+    destroyedTank.style.opacity = "1";
     destroyedTank.src = notification.destroyedTank || notification.destroyedTankFallbackIcon;
 
     // Wait for the browser to render the updated DOM content
-    await new Promise(resolve => requestAnimationFrame(resolve));
+    await new Promise(resolve => typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(resolve) : setTimeout(resolve, 0));
 
     // start the popup animation sequence and wait for it to finish
     await popup(container, IN_SECONDS, SHOW_SECONDS, OUT_SECONDS);
@@ -189,7 +191,7 @@ async function popup(
     endSec: number,
 ) {
     // reset the last animation position
-    const ammunitionEl = document.getElementById(AMMUNITION_ELEMENT);
+    const ammunitionEl = typeof document !== "undefined" ? document.getElementById(AMMUNITION_ELEMENT) : null;
     ammunitionEl?.classList.remove(FIRING_ANIMATION_CLASS);
     container.classList.remove(POP_OUT_ANIMATION_CLASS);
     container.classList.remove(POP_IN_ANIMATION_CLASS);
@@ -227,10 +229,14 @@ function onShow(ammunitionEl: HTMLElement | null) {
     // animate shell
     ammunitionEl?.classList.add(FIRING_ANIMATION_CLASS);
 
+    if (typeof document === "undefined") {
+        return;
+    }
+
     // start firing video
     const smokeVideoEl = document
         .getElementsByTagName(VIDEO_HTML_TAG)
-        .namedItem(SMOKE_VIDEO_ELEMENT) as HTMLVideoElement;
+        .namedItem(SMOKE_VIDEO_ELEMENT);
     if (smokeVideoEl) {
         smokeVideoEl.pause();
         smokeVideoEl.currentTime = 0;
@@ -258,10 +264,10 @@ export function addErrorHandlerImg() {
      * @param this html container
      */
     function hideImg(this: HTMLImageElement) {
-        const fallbackSrc = this.dataset?.['fallbackSrc'];
+        const fallbackSrc = this.dataset?.["fallbackSrc"];
         if (fallbackSrc && this.src !== fallbackSrc) {
             if (this.dataset) {
-                this.dataset['fallbackSrc'] = "";
+                this.dataset["fallbackSrc"] = "";
             }
             this.src = fallbackSrc;
             return;

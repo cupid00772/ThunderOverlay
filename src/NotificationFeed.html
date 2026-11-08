@@ -7,7 +7,32 @@
         <!-- Enable responsive design -->
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+        <!-- Google Fonts: BF2042 Modern Tactical Typography -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Rajdhani:wght@600;700&family=Teko:wght@600;700&display=swap"
+            rel="stylesheet"
+        />
+
         <link rel="stylesheet" type="text/css" href="./assets/style.css" />
+
+        <script>
+            // Zero-flicker theme detection from URL query (?theme=cyan|amber|crimson|frost)
+            (function () {
+                try {
+                    const theme = new URLSearchParams(window.location.search).get("theme");
+                    if (theme) {
+                        document.documentElement.dataset.theme = theme.toLowerCase();
+                    }
+                } catch (_) {}
+            })();
+        </script>
+
+        <!-- Preload critical fonts for OBS CEF to eliminate FOUT and text reflow -->
+        <link rel="preload" href="./assets/font/wt_font.ttf" as="font" type="font/ttf" crossorigin />
+        <link rel="preload" href="./assets/font/icons.ttf" as="font" type="font/ttf" crossorigin />
+        <link rel="preload" href="./assets/font/symbols_skyquake.ttf" as="font" type="font/ttf" crossorigin />
 
         <!-- Download the script in parallel making it unnecessary to place it at the end -->
         <script
@@ -22,12 +47,12 @@
             <!-- KILLER Destroyed/Animation KILLED -->
             <!-- Vehicle                    Vehicle -->
             <div class="avatar">
-                <img id="killer-avatar" />
+                <img id="killer-avatar" alt="Avatar" />
             </div>
 
             <div class="tank">
                 <span id="killer-tank-name" class="vehicle-name"></span>
-                <img id="killer-tank" />
+                <img id="killer-tank" alt="Killer vehicle" />
             </div>
 
             <div id="title" class="title">
@@ -51,14 +76,14 @@
                     <source src="./assets/vid/smoke.webm" type="video/webm" />
                 </video>
 
-                <img id="ammunition" src="./assets/img/APFSDS.avif" />
+                <img id="ammunition" src="./assets/img/APFSDS.avif" alt="Ammunition" />
 
                 <span id="killed-name" class="player-name"></span>
             </div>
 
             <div class="tank-single">
                 <span id="destroyed-tank-name" class="vehicle-name"></span>
-                <img id="destroyed-tank" />
+                <img id="destroyed-tank" alt="Destroyed vehicle" />
             </div>
         </div>
     </body>

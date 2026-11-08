@@ -73,7 +73,7 @@ describeCond("Team avatar available", () => {
             try {
                 const exists = await fs.promises.stat(path);
                 expect(exists.isFile()).toBeTruthy();
-            } catch (e: any) {
+            } catch {
                 // If avatar file isn't downloaded in this environment, don't fail the whole suite
                 // Tests that depend on local assets are optional for CI-free local runs
                 console.warn(`Avatar file missing, skipping check: ${path}`);

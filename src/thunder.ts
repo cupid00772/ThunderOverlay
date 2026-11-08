@@ -16,6 +16,14 @@ import { AVATAR_FILE_PATH, LOCAL_EXT } from "./lang/assets";
 let langService: LanguageService;
 let nukeCounter = 0;
 
+/**
+ * Get count of deployed nukes
+ * @returns number of nukes
+ */
+export function getNukeCount(): number {
+    return nukeCounter;
+}
+
 // time in ms
 const UPDATE_TIME = 1_000;
 const FAIL_UPDATE_TIME = 60 * 1_000;

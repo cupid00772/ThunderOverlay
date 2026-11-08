@@ -13,7 +13,16 @@ if (typeof document !== "undefined") {
 
 const DEFAULT_LANG = "english";
 
+function applyTheme() {
+    if (typeof window === "undefined" || !window.location) return;
+    const theme = new URLSearchParams(window.location.search).get("theme");
+    if (theme && ["cyan", "amber", "crimson", "frost"].includes(theme.toLowerCase())) {
+        document.documentElement.dataset["theme"] = theme.toLowerCase();
+    }
+}
+
 function init() {
+    applyTheme();
     addErrorHandlerImg();
 
     loadSettings().then(async settings => {
@@ -73,8 +82,10 @@ function showSampleNotification() {
 
         killerTankName: "Merkava Mk.3B",
         killerTankIcon: "./assets/img/vehicles/ground/il_merkava_mk_3b.avif",
+        killerTankFallbackIcon: "",
         destroyedTankName: "T-90A",
         destroyedTank: "./assets/img/vehicles/ground/ussr_t_90a.avif",
+        destroyedTankFallbackIcon: "",
 
         killed: "^GFF7^ 1234567890123456",
     };

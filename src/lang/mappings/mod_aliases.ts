@@ -1,4 +1,6 @@
 const modAliasMapping: Record<string, string> = {
+    "EMBT": "fr_embt",
+    "J-16": "j_16",
     "歼6A": "J-6A",
     "歼6A型飞机": "J-6A",
     "J6A型飞机": "J-6A",

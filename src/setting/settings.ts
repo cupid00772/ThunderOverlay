@@ -40,7 +40,7 @@ abstract class SettingsRetriever {
 
 export class DefaultSetting extends SettingsRetriever {
     override loadSettings(): Promise<Settings> {
-        return new Promise(() => defaultSettings as Settings);
+        return Promise.resolve(defaultSettings as Settings);
     }
 }
 

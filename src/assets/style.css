@@ -20,41 +20,124 @@ body {
 }
 
 :root {
-    /* Brand color */
-    --color-accent: #b8944e;
-    --color-accent-dark: #e5c67f;
+    /* ========================================================
+       Battlefield 2042 Modern Tactical Theme System
+       Default Theme: BF2042 Signature Cyan (電光青)
+       Switchable via ?theme=cyan | amber | crimson | frost
+       ======================================================== */
+    --hud-primary: #00f0ff;               /* BF2042 Electric Cyan */
+    --hud-primary-rgb: 0 240 255;
+    --hud-secondary: #2af598;             /* Mint Tactical Accent */
+    --hud-secondary-rgb: 42 245 152;
+    --hud-danger: #ff3358;                /* Enemy Destroyed Red */
+    --hud-danger-rgb: 255 51 88;
+    --hud-panel-bg:
+        linear-gradient(135deg, rgb(4 10 18 / 94%) 0%, rgb(8 16 26 / 88%) 45%, rgb(5 11 19 / 96%) 100%);
+    --hud-border-color: rgb(var(--hud-primary-rgb) / 45%);
+    --hud-border-glow: 0 0 18px rgb(var(--hud-primary-rgb) / 25%);
+    --hud-top-bar: linear-gradient(90deg, rgb(var(--hud-primary-rgb) / 95%), rgb(var(--hud-secondary-rgb) / 85%));
+    --hud-text-killer: #fff;
+    --hud-text-victim: #ff5277;
+    --hud-action-bg:
+        linear-gradient(90deg, rgb(var(--hud-primary-rgb) / 22%) 0%, rgb(var(--hud-secondary-rgb) / 12%) 100%);
+    --hud-action-color: var(--hud-primary);
 
-    /* Blue style that seems fit nice */
-    --color-idea: #3a4638;
+    /* Battlefield 2042 Font Families */
+    --font-bf-display: "Chakra Petch", "Rajdhani", "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --font-bf-condensed: "Teko", "Chakra Petch", "Bahnschrift", sans-serif;
 
-    /* Box background shadow color */
+    /* Legacy fallbacks */
+    --color-accent: var(--hud-primary);
+    --color-accent-dark: var(--hud-secondary);
+    --color-idea: #1b2838;
     --color-shadow: black;
 
-    /* Text styling #428bca looks great too */
-    --text-base-color: white;
+    --text-base-color: #fff;
     --text-normal-size: 1.3rem;
     --text-normal-weight: 850;
-    --font-ui: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "wt-text", "Courier New", sans-serif;
-    --font-display: "Segoe UI Variable Display", "Segoe UI", "Bahnschrift", "wt-text", "Courier New", sans-serif;
-    --font-clock: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", "wt-text", "Courier New", monospace;
+    --font-ui: var(--font-bf-display);
+    --font-display: var(--font-bf-display);
+    --font-clock: "Bahnschrift", var(--font-bf-display), monospace;
     --font: var(--font-display);
     --text-spacing: 10px;
 
     /* Backgrounds and borders */
-    --background-color: rgb(10 12 10 / 78%);
-    --shadow: 0 0.5rem 15rem rgb(0 0 0 / 15%);
+    --background-color: rgb(6 12 20 / 88%);
+    --shadow: 0 0.5rem 15rem rgb(0 0 0 / 25%);
     --brand-border-width: 2px;
 
     /* original size 150px */
-    --avatar-size: 125px;
+    --avatar-size: 116px;
 
     /* original size 512 * 256 px */
-    /* Width below */
-    --vehicle-size-combined: 100px;
-    --vehicle-size-single: 128px;
+    --vehicle-size-combined: 114px;
+    --vehicle-size-single: 136px;
 
     /* Default animation when activating component */
     --default-animation: fade-in 2s 1;
+}
+
+/* Theme 2: Cyber Amber (戰術琥珀金) */
+:root[data-theme="amber"],
+body[data-theme="amber"] {
+    --hud-primary: #fa0;
+    --hud-primary-rgb: 255 170 0;
+    --hud-secondary: #ffd000;
+    --hud-secondary-rgb: 255 208 0;
+    --hud-danger: #ff4747;
+    --hud-danger-rgb: 255 71 71;
+    --hud-panel-bg:
+        linear-gradient(135deg, rgb(18 13 6 / 94%) 0%, rgb(24 18 8 / 88%) 45%, rgb(15 11 5 / 96%) 100%);
+    --hud-border-color: rgb(255 170 0 / 48%);
+    --hud-border-glow: 0 0 18px rgb(255 170 0 / 26%);
+    --hud-top-bar: linear-gradient(90deg, #fa0, #ffd000);
+    --hud-text-killer: #fff4d6;
+    --hud-text-victim: #ff6b6b;
+    --hud-action-bg:
+        linear-gradient(90deg, rgb(255 170 0 / 22%) 0%, rgb(255 208 0 / 12%) 100%);
+    --hud-action-color: #ffd000;
+}
+
+/* Theme 3: Neon Crimson (極限緋紅) */
+:root[data-theme="crimson"],
+body[data-theme="crimson"] {
+    --hud-primary: #ff2a55;
+    --hud-primary-rgb: 255 42 85;
+    --hud-secondary: #ff6838;
+    --hud-secondary-rgb: 255 104 56;
+    --hud-danger: #ff1f44;
+    --hud-danger-rgb: 255 31 68;
+    --hud-panel-bg:
+        linear-gradient(135deg, rgb(18 6 10 / 94%) 0%, rgb(26 8 14 / 88%) 45%, rgb(14 5 8 / 96%) 100%);
+    --hud-border-color: rgb(255 42 85 / 50%);
+    --hud-border-glow: 0 0 18px rgb(255 42 85 / 28%);
+    --hud-top-bar: linear-gradient(90deg, #ff2a55, #ff6838);
+    --hud-text-killer: #fff0f3;
+    --hud-text-victim: #ffe0e6;
+    --hud-action-bg:
+        linear-gradient(90deg, rgb(255 42 85 / 24%) 0%, rgb(255 104 56 / 14%) 100%);
+    --hud-action-color: #ff3b63;
+}
+
+/* Theme 4: Esports Frost (極簡極光白) */
+:root[data-theme="frost"],
+body[data-theme="frost"] {
+    --hud-primary: #fff;
+    --hud-primary-rgb: 255 255 255;
+    --hud-secondary: #8aa0b8;
+    --hud-secondary-rgb: 138 160 184;
+    --hud-danger: #ff4766;
+    --hud-danger-rgb: 255 71 102;
+    --hud-panel-bg:
+        linear-gradient(135deg, rgb(10 14 18 / 94%) 0%, rgb(16 22 28 / 88%) 45%, rgb(8 11 15 / 96%) 100%);
+    --hud-border-color: rgb(255 255 255 / 45%);
+    --hud-border-glow: 0 0 18px rgb(255 255 255 / 18%);
+    --hud-top-bar: linear-gradient(90deg, #fff, #8aa0b8);
+    --hud-text-killer: #fff;
+    --hud-text-victim: #ff476d;
+    --hud-action-bg:
+        linear-gradient(90deg, rgb(255 255 255 / 16%) 0%, rgb(138 160 184 / 10%) 100%);
+    --hud-action-color: #fff;
 }
 
 /* Special symbols for foreign vehicles like ▄M26 provided by wiki */
@@ -88,26 +171,26 @@ body {
 /* Kill notification overlay */
 #notification {
     /* Max width that doesn't display over other elements a lot */
-    max-width: 1200px;
+    max-width: 1360px;
+    min-width: 860px;
+    box-sizing: border-box;
 
     display: flex;
     /* Vertical align */
     align-items: center;
-    gap: 1rem;
+    gap: 1.35rem;
 
-    padding: 0.72rem 1.1rem;
+    padding: 0.85rem 1.45rem;
 
-    background:
-        linear-gradient(120deg, rgb(255 220 160 / 7%), rgb(255 255 255 / 0%) 32%),
-        linear-gradient(90deg, rgb(11 14 12 / 90%), rgb(20 24 20 / 84%) 55%, rgb(8 10 9 / 92%));
-    border: 1px solid rgb(184 148 78 / 56%);
-    border-radius: 0;
+    background: var(--hud-panel-bg);
+    border: 1px solid var(--hud-border-color);
     box-shadow:
-        0 1rem 2.2rem rgb(0 0 0 / 45%),
-        inset 0 1px 0 rgb(255 244 214 / 12%),
-        inset 0 -1px 0 rgb(0 0 0 / 42%);
-    backdrop-filter: blur(5px);
-    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+        0 18px 40px rgb(0 0 0 / 68%),
+        inset 0 1px 0 rgb(255 255 255 / 15%),
+        inset 0 0 24px rgb(var(--hud-primary-rgb) / 8%),
+        var(--hud-border-glow);
+    backdrop-filter: blur(12px);
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
     overflow: hidden;
     isolation: isolate;
 
@@ -115,36 +198,39 @@ body {
     opacity: 0;
 
     /* start slightly above and slide down when showing */
-    transform: translate3d(0, -14px, 0) scale(0.98);
+    transform: translate3d(0, -18px, 0) scale(0.98);
+    backface-visibility: hidden;
+    perspective: 1000px;
     will-change: transform, opacity;
 }
 
+/* Razor-sharp laser accent top bar */
 #notification::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background:
-        repeating-linear-gradient(
-            -8deg,
-            rgb(255 255 255 / 4%) 0,
-            rgb(255 255 255 / 4%) 2px,
-            rgb(255 255 255 / 0%) 2px,
-            rgb(255 255 255 / 0%) 8px
-        );
+    top: 0;
+    left: 0;
+    right: 24px;
+    height: 3px;
+    background: var(--hud-top-bar);
+    box-shadow: 0 0 14px var(--hud-primary);
     pointer-events: none;
-    z-index: -2;
+    z-index: 10;
 }
 
+/* Chamfered tactical corner accent on bottom right */
 #notification::after {
     content: "";
     position: absolute;
-    top: 0;
     bottom: 0;
     right: 0;
     width: 26px;
-    background: linear-gradient(180deg, rgb(229 198 127 / 34%), rgb(184 148 78 / 16%));
-    box-shadow: inset 1px 0 0 rgb(255 240 196 / 30%);
+    height: 5px;
+    background: var(--hud-primary);
+    opacity: 0.8;
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
     pointer-events: none;
+    z-index: 10;
 }
 
 .pop-in {
@@ -152,25 +238,23 @@ body {
     /* keep animation in end state meaning here visible */
     animation-fill-mode: forwards;
 
-    animation-timing-function: cubic-bezier(0.2, 0.85, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 
     animation-iteration-count: 1;
 }
 
-/* Make the component visible and settle it in from below */
+/* Make the component visible and settle it in from below without GPU filter re-rasterization */
 @keyframes notification-enter {
     0% {
-        /* start off above the viewport and slightly blurred */
+        /* start off above the viewport */
         opacity: 0;
-        transform: translate3d(0, -28px, 0) scale(0.965);
-        filter: blur(6px);
+        transform: translate3d(0, -22px, 0) scale(0.96);
     }
 
     100% {
         /* settle into place */
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        filter: blur(0);
     }
 }
 
@@ -179,8 +263,8 @@ body {
     /* keep animation in end state meaning here invisble */
     animation-fill-mode: forwards;
 
-    /* slow start only, to leave earlier once not readable anymore */
-    animation-timing-function: ease-in;
+    /* smooth exit acceleration */
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
 
     animation-iteration-count: 1;
 }
@@ -190,90 +274,133 @@ body {
     0% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        filter: blur(0);
     }
 
     100% {
         /* slide down and fade out */
         opacity: 0;
-        transform: translate3d(0, 22px, 0) scale(0.99);
-        filter: blur(4px);
+        transform: translate3d(0, 16px, 0) scale(0.98);
     }
 }
 
-/* Game profile avatar */
-.avatar img {
-    height: var(--avatar-size);
+/* Game profile avatar container with military fallback card background */
+.avatar {
+    position: relative;
     width: var(--avatar-size);
-
-    box-shadow: var(--shadow);
-
-    /* Add brand accent border */
-    border: var(--brand-border-width) solid var(--color-accent);
-    outline: 1px solid rgb(255 237 190 / 42%);
-    filter: saturate(0.95) contrast(1.04);
+    height: var(--avatar-size);
+    flex-shrink: 0;
+    background:
+        radial-gradient(circle at 50% 50%, rgb(var(--hud-primary-rgb) / 16%), transparent 70%),
+        linear-gradient(135deg, rgb(12 20 30 / 95%), rgb(5 9 15 / 98%));
+    box-shadow: 0 4px 16px rgb(0 0 0 / 55%);
+    border: 2px solid var(--hud-primary);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    overflow: hidden;
 }
 
-/* Smaller tank icon next to killer icon */
-.tank img {
-    /* Smaller variant next to the avatar */
-    height: var(--vehicle-size-combined);
-    width: calc(var(--vehicle-size-combined) * 2);
-    filter: drop-shadow(0 0 10px rgb(0 0 0 / 40%));
+.avatar img {
+    height: 100%;
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    filter: contrast(1.06) saturate(1.05);
+    transition: opacity 0.2s ease-in-out;
 }
 
-.tank,
-.tank-single {
+/* Hide uninitialized image tags from rendering broken browser artifacts */
+img:not([src]),
+img[src=""] {
+    opacity: 0 !important;
+    visibility: hidden;
+}
+
+/* Left tank container next to killer avatar */
+.tank {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.28rem;
+    width: calc(var(--vehicle-size-combined) * 2);
+    max-width: calc(var(--vehicle-size-combined) * 2);
+    flex-shrink: 0;
+}
+
+.tank img {
+    /* Smaller variant next to the avatar */
+    height: var(--vehicle-size-combined);
+    width: calc(var(--vehicle-size-combined) * 2);
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgb(0 0 0 / 60%));
+    transition: opacity 0.2s ease-in-out;
 }
 
 .vehicle-name {
-    display: block;
-    color: rgb(255 248 229);
-    font-size: 1.08rem;
-    font-family: var(--font-ui);
-    font-weight: 800;
-    letter-spacing: 0;
-    line-height: 1.04;
-    text-shadow:
-        0 1px 1px rgb(0 0 0 / 92%),
-        0 0 10px rgb(0 0 0 / 54%);
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 1.22rem;
+    font-family: var(--font-bf-display);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    padding: 3px 12px;
+    border-radius: 2px;
+    box-sizing: border-box;
 }
 
 .player-name {
-    font-family: var(--font-display);
-    font-weight: 850;
-    letter-spacing: 0;
+    font-family: var(--font-bf-display);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 #killer-name {
-    color: #fff1cb;
+    color: var(--hud-text-killer);
+    font-size: 1.95rem;
+    line-height: 1.22;
+    text-shadow:
+        0 2px 5px rgb(0 0 0 / 95%),
+        0 0 14px rgb(var(--hud-primary-rgb) / 45%);
 }
 
 #killed-name {
-    color: #dff0ff;
+    color: var(--hud-text-victim);
+    font-size: 1.75rem;
+    line-height: 1.22;
+    text-shadow:
+        0 2px 5px rgb(0 0 0 / 95%),
+        0 0 14px rgb(var(--hud-danger-rgb) / 50%);
 }
 
 #killer-tank-name {
-    color: #4ea3ff; /* pleasant blue for killer vehicle names */
-    text-transform: none;
+    color: var(--hud-primary);
+    background: rgb(var(--hud-primary-rgb) / 14%);
+    border-left: 3px solid var(--hud-primary);
+    text-shadow: 0 0 10px rgb(var(--hud-primary-rgb) / 40%);
 }
 
 #destroyed-tank-name {
-    color: #ff6b6b; /* soft red for destroyed vehicle names */
-    text-transform: none;
+    color: var(--hud-danger);
+    background: rgb(var(--hud-danger-rgb) / 14%);
+    border-right: 3px solid var(--hud-danger);
+    text-shadow: 0 0 10px rgb(var(--hud-danger-rgb) / 40%);
 }
 
 /* Notification text */
 #title {
-    font-size: 2.1rem;
-    font-weight: var(--text-normal-weight);
-    font-family: var(--font);
-
-    /* Horizontal align */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
 
     /* Explicitly enable anti aliasing */
@@ -281,54 +408,66 @@ body {
     text-rendering: geometricprecision;
     color: var(--text-base-color);
 
-    /* format: horizontal vertical blur color */
-    /* Text border around chars */
-    text-shadow:
-        1px 0 rgb(0 0 0 / 96%),
-        -1px 0 rgb(0 0 0 / 96%),
-        0 1px rgb(0 0 0 / 96%),
-        0 -1px rgb(0 0 0 / 96%),
-        0 2px 4px rgb(0 0 0 / 72%),
-        0 0 14px rgb(255 231 173 / 16%);
-
-    /* Enlarage component based on need */
+    /* Enlarge component based on need */
     flex-grow: 1;
+    min-width: 280px;
+    max-width: 440px;
+    padding: 0.25rem 0;
+    gap: 0.45rem;
+    position: relative;
+    overflow: visible;
 
     /* Add left-right margin automatically to be centered */
     margin: auto;
+}
 
-    /* Title children */
-    & span {
-        /* Disable inherited flex layout and display items below each other */
-        display: block;
-        line-height: 1.02;
-    }
+/* Title children (un-nested for OBS <31 compatibility) */
+#title span {
+    /* Disable inherited flex layout and display items below each other */
+    display: block;
+    line-height: 1.22;
+}
 
-    /* Ammunition image */
-    & #ammunition {
-        /* original size: 3107x414 */
-        height: 35px;
-        width: 250px;
+/* Ammunition image (un-nested for OBS <31 compatibility) */
+#title #ammunition {
+    position: absolute;
+    top: calc(50% - 17px);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    height: 35px;
+    width: 250px;
 
-        /* hide by default */
-        opacity: 0;
+    /* hide by default */
+    opacity: 0;
 
-        mix-blend-mode: screen;
-        filter:
-            drop-shadow(0 0 0.95rem rgb(255 205 116 / 55%))
-            saturate(1.1)
-            contrast(1.1);
-    }
+    mix-blend-mode: screen;
+    filter:
+        drop-shadow(0 0 0.95rem rgb(var(--hud-primary-rgb) / 55%))
+        saturate(1.1)
+        contrast(1.1);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    pointer-events: none;
+    z-index: 15;
 }
 
 #action-text {
-    margin: 0.1rem 0 0.16rem;
-    font-size: 1.08rem;
-    font-family: var(--font-ui);
-    font-weight: 900;
-    letter-spacing: 0;
-    color: rgb(248 208 118);
-    text-shadow: 0 0 12px rgb(248 208 118 / 26%);
+    display: inline-block;
+    margin: 0.35rem auto;
+    padding: 3px 20px;
+    font-size: 1.65rem;
+    font-family: var(--font-bf-condensed);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--hud-action-color);
+    background: var(--hud-action-bg);
+    border: 1px solid rgb(var(--hud-primary-rgb) / 45%);
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    box-shadow: 0 0 16px rgb(var(--hud-primary-rgb) / 30%);
+    text-shadow: 0 0 10px rgb(var(--hud-primary-rgb) / 60%);
 }
 
 .clock,
@@ -383,129 +522,96 @@ body {
     animation-fill-mode: forwards;
 }
 
-/* shot animation to slide from left to right */
+/* shot animation to slide from left to right using hardware accelerated 3D transforms */
 @keyframes ammo-slide {
     0% {
         /* Do not hide it fully, because it causes a pop effect, but show it like it would appearing to the eye */
         opacity: 0.28;
-        /* Start from left side */
-        margin-right: 62%;
-        transform: translateY(9px) scale(0.9);
+        transform: translate3d(-100px, 9px, 0) scale(0.9);
         filter: brightness(0.9);
     }
 
     24% {
         opacity: 1;
-        margin-right: 41%;
-        transform: translateY(1px) scale(1.12);
+        transform: translate3d(-50px, 1px, 0) scale(1.12);
         filter: brightness(1.42) drop-shadow(0 0 14px rgb(255 213 132 / 78%));
     }
 
     64% {
         opacity: 1;
-        margin-right: 8%;
-        margin-left: 57%;
-        transform: translateY(-1px) scale(1.07);
+        transform: translate3d(45px, -1px, 0) scale(1.07);
         filter: brightness(1.24) drop-shadow(0 0 10px rgb(255 198 102 / 55%));
     }
 
     100% {
         opacity: 0.95;
         /* move it only slightly above center to not go over the tank */
-        margin-right: 0;
-        margin-left: 74%;
-        transform: translateY(0) scale(1.03);
+        transform: translate3d(110px, 0, 0) scale(1.03);
         filter: brightness(1.1);
     }
 }
 
-/* Game name formatting */
-#killer-name,
-#killed-name {
-    /* Darker brand color variant */
-    color: var(--color-accent-dark);
-}
-
-
-
-
-/* Right side slightly enlarged */
+/* Right side slightly enlarged destroyed tank container */
 .tank-single {
-    /* Allows the use of z-index */
     display: flex;
-
+    flex-direction: column;
+    align-items: center;
+    gap: 0.28rem;
+    width: calc(var(--vehicle-size-single) * 2);
+    max-width: calc(var(--vehicle-size-single) * 2);
+    flex-shrink: 0;
     /* Display ammunition under the tank */
     z-index: 42;
-
-    & img {
-        /* Similar size as the avatar for the left side */
-        height: var(--vehicle-size-single);
-        width: calc(var(--vehicle-size-single) * 2);
-        filter: drop-shadow(0 0 12px rgb(0 0 0 / 45%));
-    }
 }
 
-/* Game summary overlay */
+.tank-single img {
+    /* Similar size as the avatar for the left side */
+    height: var(--vehicle-size-single);
+    width: calc(var(--vehicle-size-single) * 2);
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgb(0 0 0 / 60%));
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Game summary overlay (un-nested for OBS <31 compatibility) */
 #summary {
     background-color: var(--background-color);
     box-shadow: var(--shadow);
-
     width: 200px;
-
     color: var(--text-base-color);
-
-    /* Brand border */
     border-width: var(--brand-border-width);
     border-color: var(--color-accent);
-
-    /* ignore right border */
     border-style: solid none solid solid;
-
-    /* Appear animation when enabled */
     animation: var(--default-animation);
+}
 
-    /* Title of the summary */
-    & h1 {
-        text-align: center;
-    }
+#summary h1 {
+    text-align: center;
+}
 
-    /* List item */
-    & .line {
-        display: flex;
+#summary .line {
+    display: flex;
+    align-items: center;
+}
 
-        /* Verticaly align icons */
-        align-items: center;
-    }
+#summary .line img {
+    height: 25px;
+}
 
-    /* Line icons */
-    & .line img {
-        /* original size 19px*20px or 13*19px */
-        height: 25px;
-    }
+#summary .line div {
+    width: 30px;
+    padding-left: var(--text-spacing);
+    padding-right: var(--text-spacing);
+}
 
-    /* Line icon container */
-    & .line div {
-        /* Icon container width */
-        width: 30px;
+#summary .line-icon {
+    text-align: center;
+}
 
-        /* Space to right text */
-        padding-left: var(--text-spacing);
-        padding-right: var(--text-spacing);
-    }
-
-    /* Symbolic title icon for that line */
-    & .line-icon {
-        /* Horizontal align */
-        text-align: center;
-    }
-
-    /* Values */
-    & .line p {
-        flex-grow: 1;
-
-        font-weight: var(--text-normal-weight);
-        font-size: var(--text-normal-size);
-    }
+#summary .line p {
+    flex-grow: 1;
+    font-weight: var(--text-normal-weight);
+    font-size: var(--text-normal-size);
 }
 
 /* Appear animation */
@@ -519,60 +625,39 @@ body {
     }
 }
 
-/* Squad overlay */
+/* Squad overlay (un-nested for OBS <31 compatibility) */
 #team {
     box-shadow: var(--shadow);
-
     color: var(--text-base-color);
-
-    /* Brand border */
     border-width: var(--brand-border-width);
     border-color: var(--color-accent);
-    /* except left border */
     border-style: solid solid solid none;
-
-    /* Appear animation when enabled */
     animation: var(--default-animation);
+}
 
-    /* One team member each line */
-    & .line {
-        background-color: var(--background-color);
+#team .line {
+    background-color: var(--background-color);
+    display: flex;
+    align-items: center;
+    margin-top: 5px;
+}
 
-        display: flex;
+#team .line:nth-child(1) {
+    margin-top: 0;
+}
 
-        /* Vertical align icons and text */
-        align-items: center;
+#team .line-icon {
+    --icon-size: 64px;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--text-spacing);
+    text-align: center;
+}
 
-        /* Line spacing between elements */
-        margin-top: 5px;
-    }
-
-    & .line:nth-child(1) {
-        /* Do not enable padding between div border and first element */
-        margin-top: 0;
-    }
-
-    /* Left team avatar icon */
-    & .line-icon {
-        /* Avatar size: original 150px */
-        --icon-size: 64px;
-
-        width: var(--icon-size);
-        height: var(--icon-size);
-
-        /* Space to right text */
-        margin-right: var(--text-spacing);
-        /* Horizontal align */
-        text-align: center;
-    }
-
-    /* Team member name and stats */
-    & .line p {
-        flex-grow: 1;
-
-        font-weight: var(--text-normal-weight);
-        font-size: var(--text-normal-size);
-    }
+#team .line p {
+    flex-grow: 1;
+    font-weight: var(--text-normal-weight);
+    font-size: var(--text-normal-size);
 }
 
 /* Textual icons for in text styling */

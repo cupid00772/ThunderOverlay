@@ -12,7 +12,12 @@ import jsdoc from "eslint-plugin-jsdoc";
 export default tseslint.config(
     {
         // ignored compiled and build configs
-        ignores: ["jest.config.js", "src/assets/**", "eslint.config.mjs"],
+        ignores: [
+            "jest.config.js",
+            "src/assets/**",
+            "eslint.config.mjs",
+            "scripts/**",
+        ],
     },
     {
         rules: {
