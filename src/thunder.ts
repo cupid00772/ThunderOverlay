@@ -26,7 +26,8 @@ export function getNukeCount(): number {
 
 // time in ms
 const UPDATE_TIME = 1_000;
-const FAIL_UPDATE_TIME = 60 * 1_000;
+const FAIL_UPDATE_TIME = 1_000;
+let emptyPollCount = 0;
 
 /**
  * Trigger next update iteration
@@ -34,45 +35,51 @@ const FAIL_UPDATE_TIME = 60 * 1_000;
  * @param seenDamange last seen damage id
  */
 async function updateHUD(seenEvent: number, seenDamange: number) {
+    let nextId = seenDamange;
+    let nextDelay = UPDATE_TIME;
+
     try {
         const result = await fetchHUD(seenEvent, seenDamange);
         const entries = result.damage;
 
-        let lastId = seenDamange;
-        if (entries.length !== 0) {
-            lastId = entries[entries.length - 1].id;
-            console.debug(`Updating last id to ${lastId}`);
+        if (entries && entries.length !== 0) {
+            nextId = entries[entries.length - 1].id;
+            console.debug(`Updating last id to ${nextId}`);
+            emptyPollCount = 0;
+        } else if (seenDamange > 0) {
+            emptyPollCount++;
+            // War Thunder can reset damage IDs on a new match without restarting the port.
+            // If we receive empty damage for 5 polls, probe from zero to detect ID rewind.
+            if (emptyPollCount >= 5) {
+                try {
+                    const probe = await fetchHUD(0, 0);
+                    const probeEntries = probe.damage;
+                    if (probeEntries && probeEntries.length > 0) {
+                        const probeMaxId = probeEntries[probeEntries.length - 1].id;
+                        if (probeMaxId < seenDamange) {
+                            console.log(`[KillFeed] New match / ID rewind detected (${seenDamange} -> ${probeMaxId})`);
+                            nextId = probeMaxId;
+                        }
+                    }
+                } catch {
+                    // ignore probe error
+                }
+                emptyPollCount = 0;
+            }
         }
-
-        // schedule next update
-        setTimeout(() => {
-            updateHUD(seenEvent, lastId).catch(console.error);
-        }, UPDATE_TIME);
 
         // handle incoming data
-        handleEvents(entries);
-    } catch (error) {
-        if (error instanceof Error) {
-            const err: Error = error;
-            if (err.name === "TypeError") {
-                // happens if application is not running, only minimal client or a web extension blocked it
-                console.warn(
-                    "Unknown error: some browser extension might blocked this request or War Thunder is not running",
-                );
-                console.warn(
-                    `Updating after ${FAIL_UPDATE_TIME / 60 / 1_000} minute(s)`,
-                );
-
-                // delay update process if not running
-                setTimeout(() => {
-                    updateHUD(seenEvent, seenDamange).catch(console.error);
-                }, FAIL_UPDATE_TIME);
-            } else {
-                console.error(`Unknown error: ${err.name}: ${err.message}`);
-            }
-        } else {
-            console.error("Unknown error: ", error);
+        if (entries && entries.length > 0) {
+            handleEvents(entries);
         }
+    } catch (error) {
+        nextDelay = FAIL_UPDATE_TIME;
+        console.warn("[KillFeed] Update failed, retrying in 1s:", error);
+    } finally {
+        // ALWAYS schedule next tick to guarantee the loop never dies
+        setTimeout(() => {
+            updateHUD(seenEvent, nextId).catch(console.error);
+        }, nextDelay);
     }
 }
 
@@ -99,44 +106,48 @@ export async function startUpdatingLoop(setting: Settings, assetMap: AssetMap) {
  */
 function handleEvents(events: Damage[]) {
     for (const event of events) {
-        if (langService.isNukeDeployed(event.msg)) {
-            nukeCounter += 1;
-            continue;
+        try {
+            if (langService.isNukeDeployed(event.msg)) {
+                nukeCounter += 1;
+                continue;
+            }
+
+            const destroyEvent = langService.parseEventFromRaw(event.msg);
+            if (!destroyEvent) {
+                // not a destroy message likely an award?
+                continue;
+            }
+
+            const killerAvatar = getSquadAvatar(destroyEvent.killer);
+
+            const destroyerTank = destroyEvent.destroyerVehicle.assetPath ?? "";
+            const destroyedTank = destroyEvent.destroyedVehicle.assetPath ?? "";
+
+            logFailedMappings(destroyerTank, destroyedTank, killerAvatar, destroyEvent, event.msg);
+
+            if (!killerAvatar) {
+                // not squad member - ignore
+                continue;
+            }
+
+            const notification: Notification = {
+                killer: destroyEvent.killer,
+                killerAvatar: `${AVATAR_FILE_PATH}/${killerAvatar}.${LOCAL_EXT}`,
+                killerTankName: destroyEvent.destroyerVehicle.localizedName,
+                killerTankIcon: destroyerTank,
+                killerTankFallbackIcon: destroyEvent.destroyerVehicle.assetFallbackPath ?? "",
+
+                destroyedTankName: destroyEvent.destroyedVehicle.localizedName,
+                destroyedTank: destroyedTank,
+                destroyedTankFallbackIcon: destroyEvent.destroyedVehicle.assetFallbackPath ?? "",
+                killed: destroyEvent.killed,
+            };
+
+            console.log("New notification:", notification);
+            addNotification(notification);
+        } catch (e) {
+            console.error("[KillFeed] Error handling event:", event, e);
         }
-
-        const destroyEvent = langService.parseEventFromRaw(event.msg);
-        if (!destroyEvent) {
-            // not a destroy message likely an award?
-            continue;
-        }
-
-        const killerAvatar = getSquadAvatar(destroyEvent.killer);
-
-        const destroyerTank = destroyEvent.destroyerVehicle.assetPath ?? "";
-        const destroyedTank = destroyEvent.destroyedVehicle.assetPath ?? "";
-
-        logFailedMappings(destroyerTank, destroyedTank, killerAvatar, destroyEvent, event.msg);
-
-        if (!killerAvatar) {
-            // not squad member - ignore
-            continue;
-        }
-
-        const notification: Notification = {
-            killer: destroyEvent.killer,
-            killerAvatar: `${AVATAR_FILE_PATH}/${killerAvatar}.${LOCAL_EXT}`,
-            killerTankName: destroyEvent.destroyerVehicle.localizedName,
-            killerTankIcon: destroyerTank,
-            killerTankFallbackIcon: destroyEvent.destroyerVehicle.assetFallbackPath ?? "",
-
-            destroyedTankName: destroyEvent.destroyedVehicle.localizedName,
-            destroyedTank: destroyedTank,
-            destroyedTankFallbackIcon: destroyEvent.destroyedVehicle.assetFallbackPath ?? "",
-            killed: destroyEvent.killed,
-        };
-
-        console.log("New notification:", notification);
-        addNotification(notification);
     }
 }
 

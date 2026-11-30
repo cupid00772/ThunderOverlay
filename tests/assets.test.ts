@@ -228,6 +228,154 @@ describe("find vehicle", () => {
             "./assets/img/vehicles/ground/germ_pzkpfw_38t_ausf_a.avif",
         );
     });
+
+    describe("IFN1 mod vehicles", () => {
+        test("IFN1 German captured KV-1 756(r)", () => {
+            expect(findVehicleFile(englishMapping, "▀ s.Pz.Kpfw. 756 (r)")).toBe(
+                "./assets/img/vehicles/ground/germ_kv_1_kwk_40.avif",
+            );
+        });
+
+        test("IFN1 Soviet Katyusha BM-13N", () => {
+            expect(findVehicleFile(englishMapping, "▂ BM-13N")).toBe(
+                "./assets/img/vehicles/ground/ussr_bm_13n.avif",
+            );
+        });
+
+        test("IFN1 Soviet BT-7 twitch drop with trailing symbol", () => {
+            expect(findVehicleFile(englishMapping, "BT-7 ⋦")).toBe(
+                "./assets/img/vehicles/ground/ussr_bt_7_1937_td.avif",
+            );
+        });
+
+        test("IFN1 US fighter P-400", () => {
+            expect(findVehicleFile(englishMapping, "P-400")).toBe(
+                "./assets/img/vehicles/air/p-400.avif",
+            );
+        });
+
+        test("IFN1 Pantsir-S1 designated as 72V6", () => {
+            expect(findVehicleFile(englishMapping, "72V6")).toBe(
+                "./assets/img/vehicles/ground/ussr_pantsyr_s1.avif",
+            );
+        });
+
+        test("IFN1 BMP-1P", () => {
+            expect(findVehicleFile(englishMapping, "BMP-1P")).toBe(
+                "./assets/img/vehicles/ground/ussr_bmp_1.avif",
+            );
+        });
+
+        test("IFN1 German captured T-34 747(r)", () => {
+            expect(findVehicleFile(englishMapping, "Pz. 747 (r)")).toBe(
+                "./assets/img/vehicles/ground/germ_t_34_747.avif",
+            );
+        });
+
+        test("IFN1 French EBRC Jaguar designated as Jaguar", () => {
+            expect(findVehicleFile(englishMapping, "Jaguar")).toBe(
+                "./assets/img/vehicles/ground/fr_jaguar_ebrc.avif",
+            );
+            expect(findVehicleFile(germanMapping, "Jaguar")).toBe(
+                "./assets/img/vehicles/ground/fr_jaguar_ebrc.avif",
+            );
+            expect(findVehicleFile(englishMapping, "EBRC Jaguar")).toBe(
+                "./assets/img/vehicles/ground/fr_jaguar_ebrc.avif",
+            );
+        });
+
+        test("IFN1 Type 140 Jaguar boat designated as TS Typ 140", () => {
+            expect(findVehicleFile(englishMapping, "TS Typ 140")).toBe(
+                "./assets/img/vehicles/ships/germ_type140_jaguar.avif",
+            );
+        });
+
+        test("Ground and ship entries are not falsely shadowed by aliases", () => {
+            expect(findVehicleFile(englishMapping, "Ariete")).toBe(
+                "./assets/img/vehicles/ground/it_c1_ariete.avif",
+            );
+            expect(findVehicleFile(englishMapping, "Köln")).toBe(
+                "./assets/img/vehicles/ships/germ_frigate_koln.avif",
+            );
+            expect(findVehicleFile(englishMapping, "G-5")).toBe(
+                "./assets/img/vehicles/ships/ussr_g5_mtb_shvak.avif",
+            );
+        });
+    });
+
+    describe("Eagle's Shadow update vehicles", () => {
+        test("F-15EX", () => {
+            expect(findVehicleFile(englishMapping, "F-15EX")).toBe(
+                "./assets/img/vehicles/air/f_15ex.avif",
+            );
+        });
+
+        test("F-15IA", () => {
+            expect(findVehicleFile(englishMapping, "F-15IA")).toBe(
+                "./assets/img/vehicles/air/f_15ia.avif",
+            );
+        });
+
+        test("Su-15TM", () => {
+            expect(findVehicleFile(englishMapping, "Su-15TM")).toBe(
+                "./assets/img/vehicles/air/su_15tm.avif",
+            );
+        });
+
+        test("Fulmar II", () => {
+            expect(findVehicleFile(englishMapping, "Fulmar II")).toBe(
+                "./assets/img/vehicles/air/fulmar_mk2.avif",
+            );
+        });
+
+        test("AW249 Fenice", () => {
+            expect(findVehicleFile(englishMapping, "AW249 Fenice")).toBe(
+                "./assets/img/vehicles/air/aw_249_pre_serie.avif",
+            );
+        });
+
+        test("Leopard 2A8", () => {
+            expect(findVehicleFile(englishMapping, "Leopard 2A8")).toBe(
+                "./assets/img/vehicles/ground/germ_leopard_2a8.avif",
+            );
+        });
+
+        test("BTR-90", () => {
+            expect(findVehicleFile(englishMapping, "BTR-90")).toBe(
+                "./assets/img/vehicles/ground/ussr_btr_90_2004.avif",
+            );
+        });
+
+        test("ZBD04", () => {
+            expect(findVehicleFile(englishMapping, "ZBD04")).toBe(
+                "./assets/img/vehicles/ground/cn_zbd_04.avif",
+            );
+        });
+
+        test("Stingray II", () => {
+            expect(findVehicleFile(englishMapping, "Stingray II")).toBe(
+                "./assets/img/vehicles/ground/us_stingray_2.avif",
+            );
+        });
+
+        test("Cheetah PRTL", () => {
+            expect(findVehicleFile(englishMapping, "Cheetah PRTL")).toBe(
+                "./assets/img/vehicles/ground/fr_prtl.avif",
+            );
+        });
+
+        test("H-39", () => {
+            expect(findVehicleFile(englishMapping, "H-39")).toBe(
+                "./assets/img/vehicles/ships/germ_battleship_pr_h39.avif",
+            );
+        });
+
+        test("IJN Takao", () => {
+            expect(findVehicleFile(englishMapping, "IJN Takao")).toBe(
+                "./assets/img/vehicles/ships/jp_cruiser_takao.avif",
+            );
+        });
+    });
 });
 
 describe("find vehicles with special names", () => {

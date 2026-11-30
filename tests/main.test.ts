@@ -242,11 +242,34 @@ describe("Message parsing", () => {
                 localizedName: "1221"
             },
             destroyedVehicle: {
-                assetPath: "./assets/img/vehicles/ground/cn_type_97_chi_ha.avif",
-                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/cn_type_97_chi_ha.png",
+                assetPath: "./assets/img/vehicles/ground/jp_type_97_chi_ha.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/jp_type_97_chi_ha.png",
                 localizedName: "Chi Ha"
             },
             killed: "Wenzel",
+        });
+    });
+
+    test("English IFN1 EBRC Jaguar battle log message parsing", () => {
+        const englishService = new LanguageService(englishMapping);
+
+        expect(
+            englishService.parseEventFromRaw(
+                "cupid00772 (Jaguar) destroyed Enemy (T-80BVM)",
+            ),
+        ).toStrictEqual({
+            killer: "cupid00772",
+            destroyerVehicle: {
+                assetPath: "./assets/img/vehicles/ground/fr_jaguar_ebrc.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/fr_jaguar_ebrc.png",
+                localizedName: "Jaguar"
+            },
+            destroyedVehicle: {
+                assetPath: "./assets/img/vehicles/ground/ussr_t_80bvm.avif",
+                assetFallbackPath: "https://static.encyclopedia.warthunder.com/images/ussr_t_80bvm.png",
+                localizedName: "T-80BVM"
+            },
+            killed: "Enemy",
         });
     });
 });

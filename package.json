@@ -35,7 +35,9 @@
     },
     "scripts": {
         "test": "jest --maxWorkers=auto",
-        "generate:wthlm": "node scripts/generate-wthlm-aliases.js",
+        "generate:ifn1": "node scripts/generate-ifn1-aliases.js",
+        "generate:wthlm": "node scripts/generate-ifn1-aliases.js",
+        "build": "esbuild src/main.ts --bundle --outfile=./src/assets/js/bundle.js --sourcemap --minify",
         "watchJS": "esbuild src/main.ts --bundle --outfile=./src/assets/js/bundle.js --sourcemap --watch --minify",
         "lint:css": "stylelint ./src/assets/*.css",
         "lint:js": "eslint . --cache",

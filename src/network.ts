@@ -1,5 +1,7 @@
 /** War Thunder API host */
-const HOST = "http://localhost:8111";
+const HOST = (typeof window !== "undefined" && window.location?.protocol.startsWith("http"))
+    ? window.location.origin
+    : "http://localhost:8111";
 
 /**
  * battle log events

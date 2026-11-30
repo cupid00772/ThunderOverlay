@@ -7,8 +7,8 @@ export const LOCAL_EXT = "avif";
 
 import { type AssetMap } from "../network";
 // mappings will be loaded into Javascript bundle by using resolveJSON from Typescript
+import ifn1AliasMapping from "./mappings/ifn1_aliases";
 import modAliasMapping from "./mappings/mod_aliases";
-import wthlmAliasMapping from "./mappings/wthlm_aliases";
 
 /**
  * Types for mapping vehicle name to file name
@@ -40,11 +40,11 @@ export type SpecialMap = Record<string, SpecialLocation>
 import specialMapping from "./mappings/specials.json";
 
 const vehicleAliasMapping: Mapping = {
-    ...wthlmAliasMapping,
+    ...ifn1AliasMapping,
     ...modAliasMapping,
 };
 const vehicleAliasEntries = [
-    ...Object.entries(wthlmAliasMapping),
+    ...Object.entries(ifn1AliasMapping),
     ...Object.entries(modAliasMapping),
 ];
 
@@ -149,34 +149,24 @@ export function findRemoteMapping(assetMap: AssetMap, vehicle: LocalizedVehicle)
 function findMapping(assetMap: AssetMap, searchVehicle: LocalizedVehicle) {
     const candidates = getSearchCandidates(searchVehicle);
 
-    // search ground vehicles first, because it is mostly played
-    const vehicleTypes: [string, Mapping][] = [
+    const primaryVehicleTypes: [string, Mapping][] = [
         [VehicleType.Ground, assetMap.vehicles.ground],
         [VehicleType.Air, assetMap.vehicles.air],
+    ];
+
+    // search ground vehicles first, because it is mostly played
+    const vehicleTypes: [string, Mapping][] = [
+        ...primaryVehicleTypes,
         [VehicleType.Ship, assetMap.vehicles.ships],
     ];
 
-    for (const vehicleType of vehicleTypes) {
-        const [pathType, map] = vehicleType;
-
-        for (const candidate of candidates) {
-            const name = map[candidate];
-            if (name) {
-                // UNIX file systems are case-sensitive
-                const normalizedFileName = name.toLowerCase();
-                return [pathType, normalizedFileName];
-            }
-        }
-
-        for (const candidate of candidates) {
-            const normalizedName = findNormalizedMappingName(map, candidate);
-            if (normalizedName) {
-                const normalizedFileName = normalizedName.toLowerCase();
-                return [pathType, normalizedFileName];
-            }
-        }
+    // Pass 1a: exact matches in ground and air
+    const primaryMatch = findExactMapping(primaryVehicleTypes, candidates);
+    if (primaryMatch) {
+        return primaryMatch;
     }
 
+    // Pass 1b: exact matches in special overrides
     const specialMap = specialMapping as SpecialMap;
     for (const candidate of candidates) {
         for (const specialVehicleName in specialMap) {
@@ -189,6 +179,27 @@ function findMapping(assetMap: AssetMap, searchVehicle: LocalizedVehicle) {
         }
     }
 
+    // Pass 1c: exact mod aliases that resolve to ground or air take precedence over ships
+    for (const candidate of candidates) {
+        const exactAlias = findExactAliasVehicle(candidate);
+        if (exactAlias && exactAlias !== candidate) {
+            const primaryAliasMapping = resolveDirectVehicleMapping(
+                primaryVehicleTypes,
+                exactAlias,
+            );
+            if (primaryAliasMapping) {
+                return primaryAliasMapping;
+            }
+        }
+    }
+
+    // Pass 1d: exact matches in ships
+    const shipMatch = findExactMapping([[VehicleType.Ship, assetMap.vehicles.ships]], candidates);
+    if (shipMatch) {
+        return shipMatch;
+    }
+
+    // Pass 1e: general alias lookup across all vehicle types (including ships and loose aliases)
     for (const candidate of candidates) {
         const aliasVehicle = findAliasVehicle(candidate);
         if (aliasVehicle && aliasVehicle !== candidate) {
@@ -201,6 +212,19 @@ function findMapping(assetMap: AssetMap, searchVehicle: LocalizedVehicle) {
         }
     }
 
+    // Pass 2: normalized matches across all vehicle types
+    for (const vehicleType of vehicleTypes) {
+        const [pathType, map] = vehicleType;
+
+        for (const candidate of candidates) {
+            const normalizedName = findNormalizedMappingName(map, candidate);
+            if (normalizedName) {
+                const normalizedFileName = normalizedName.toLowerCase();
+                return [pathType, normalizedFileName];
+            }
+        }
+    }
+
     for (const vehicleType of vehicleTypes) {
         const [pathType, map] = vehicleType;
 
@@ -210,6 +234,42 @@ function findMapping(assetMap: AssetMap, searchVehicle: LocalizedVehicle) {
                 const normalizedFileName = normalizedName.toLowerCase();
                 return [pathType, normalizedFileName];
             }
+        }
+    }
+
+    return null;
+}
+
+function findExactMapping(
+    vehicleTypes: [string, Mapping][],
+    candidates: string[],
+): [string, string] | null {
+    for (const [pathType, map] of vehicleTypes) {
+        for (const candidate of candidates) {
+            const name = map[candidate];
+            if (name) {
+                // UNIX file systems are case-sensitive
+                return [pathType, name.toLowerCase()];
+            }
+        }
+    }
+
+    return null;
+}
+
+function resolveDirectVehicleMapping(
+    vehicleTypes: [string, Mapping][],
+    aliasTarget: string,
+): [string, string] | null {
+    const directIdMatch = findMappingByFileId(vehicleTypes, aliasTarget);
+    if (directIdMatch) {
+        return directIdMatch;
+    }
+
+    for (const [pathType, map] of vehicleTypes) {
+        const name = map[aliasTarget];
+        if (name) {
+            return [pathType, name.toLowerCase()];
         }
     }
 
@@ -280,7 +340,7 @@ function findLooseNormalizedMappingName(map: Mapping, normalizedSearch: string):
     return bestMatch?.file ?? null;
 }
 
-function findAliasVehicle(searchVehicle: string): string | null {
+function findExactAliasVehicle(searchVehicle: string): string | null {
     const exactAlias = vehicleAliasMapping[searchVehicle];
     if (exactAlias) {
         return exactAlias;
@@ -292,6 +352,15 @@ function findAliasVehicle(searchVehicle: string): string | null {
         if (strippedAlias) {
             return strippedAlias;
         }
+    }
+
+    return null;
+}
+
+function findAliasVehicle(searchVehicle: string): string | null {
+    const exactAlias = findExactAliasVehicle(searchVehicle);
+    if (exactAlias) {
+        return exactAlias;
     }
 
     const normalizedSearch = normalizeVehicleName(searchVehicle);
